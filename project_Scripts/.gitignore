@@ -1,0 +1,22 @@
+# Backup files folder
+backupfiles/
+
+# Logs
+*.log
+
+# Environment files
+*.env
+
+# Docker system files
+docker-compose.override.yml
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE files 
+.vscode/
+.idea/
+
+# MySQL data files
+mysql_data/
