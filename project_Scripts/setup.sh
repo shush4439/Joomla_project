@@ -43,7 +43,11 @@ run_or_start_container "proj-mysql" "docker run --name proj-mysql --network $NET
   -e MYSQL_PASSWORD=proj_pass123 \
   -d mysql:8.0"
 
-run_or_start_container "proj-joomla" "docker run --name proj-joomla --network $NETWORK_NAME \
+docker run --name proj-joomla --network $NETWORK_NAME \
   -p 8080:80 \
-  -d joomla"
+  -e JOOMLA_DB_HOST=proj-mysql \
+  -e JOOMLA_DB_USER=proj_user \
+  -e JOOMLA_DB_PASSWORD=proj_pass123 \
+  -e JOOMLA_DB_NAME=proj_sql \
+  -d joomla
 

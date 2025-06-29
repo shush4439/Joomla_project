@@ -1,25 +1,47 @@
 #!/bin/bash
 
 BACKUP_DIR="./backupfiles"
-LATEST_DB=$(ls -t $BACKUP_DIR/db_backup_*.sql.gz 2>/dev/null | head -1)
-LATEST_FILES=$(ls -td $BACKUP_DIR/joomla_files_* 2>/dev/null | head -1)
 
-if [ -z "$LATEST_DB" ] || [ -z "$LATEST_FILES" ]; then
-  echo "Backup files not found!"
+echo "Starting restore process..."
+
+DB_GZ_FILE=$(ls -t $BACKUP_DIR/db_backup_*.sql.gz | head -n 1)
+if [ -z "$DB_GZ_FILE" ]; then
+  echo "No database backup file found!"
+  exit 1
+fi
+echo "Using database backup: $DB_GZ_FILE"
+
+DB_SQL_FILE="${DB_GZ_FILE%.gz}"
+gunzip -c "$DB_GZ_FILE" > "$DB_SQL_FILE"
+if [ $? -ne 0 ]; then
+  echo "Failed to extract database backup!"
   exit 1
 fi
 
-echo "Stopping containers..."
-docker stop proj-joomla proj-mysql
+echo "Restoring database..."
+docker exec -i proj-mysql sh -c 'exec mysql -uroot -p"my-secret-pw" proj_sql' < "$DB_SQL_FILE"
+if [ $? -ne 0 ]; then
+  echo "Database restore failed!"
+  exit 1
+fi
 
-echo "Restoring MySQL database..."
-gunzip < "$LATEST_DB" | docker exec -i proj-mysql sh -c 'mysql -uroot -p"my-secret-pw" proj_sql'
+LATEST_JOOMLA_DIR=$(ls -dt $BACKUP_DIR/joomla_files_* | head -n 1)
+if [ -z "$LATEST_JOOMLA_DIR" ]; then
+  echo "No Joomla files backup directory found!"
+  exit 1
+fi
+echo "Restoring Joomla files from $LATEST_JOOMLA_DIR ..."
+docker cp "$LATEST_JOOMLA_DIR/." proj-joomla:/var/www/html
+if [ $? -ne 0 ]; then
+  echo "Joomla files restore failed!"
+  exit 1
+fi
 
-echo "Restoring Joomla files..."
-docker cp "$LATEST_FILES" proj-joomla:/var/www/html
+echo "Fixing file permissions..."
+docker exec proj-joomla chown -R www-data:www-data /var/www/html
 
-echo "Starting containers..."
-docker start proj-mysql proj-joomla
+echo "Cleaning up temporary files..."
+rm "$DB_SQL_FILE"
 
-echo "Restore completed!"
+echo "Restore completed successfully!"
 
