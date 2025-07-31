@@ -63,4 +63,83 @@ docker exec proj_sql sh -c 'exec mysqldump --all-databases -uroot -pmy-secret-pw
 ```bash
 git config --global user.name "[your name]"
 git config --global user.email "[your email]"
+```
+# מדריך התקנה והפעלה של פרויקט Joomla
 
+### שלב 1: הכנת מאגר Git מקומי
+
+1.  **יצירת מאגר מקומי חדש:**
+    ```bash
+    git init
+    ```
+
+2.  **הוספת מאגר מרוחק (remote origin):**
+    ```bash
+    git remote add origin [https://github.com/shush4439/Joomla_project.git](https://github.com/shush4439/Joomla_project.git)
+    ```
+
+3.  **משיכת הקוד מהמאגר המרוחק:**
+    ```bash
+    git pull origin fix
+    ```
+    *לאחר הפקודה תתבקשו להזין שם משתמש ו-token אישי במקום הסיסמה.*
+
+4.  **מעבר לענף fix:**
+    ```bash
+    git checkout fix
+    ```
+
+---
+
+### שלב 2: הפעלת האתר
+
+1.  **כניסה לתיקיית הסקריפטים:**
+    ```bash
+    cd project_Scripts
+    ```
+
+2.  **הפעלת האתר ושחזור הנתונים:**
+    * **הפעלת האתר:**
+        ```bash
+        ./setup.sh
+        ```
+    * **שחזור הנתונים:**
+        ```bash
+        ./restore.sh
+        ```
+
+---
+
+### שלב 3: גישה ושימוש באתר
+
+1.  **פתיחת האתר בדפדפן:**
+    יש לפתוח דפדפן (מומלץ Firefox) ולגשת לכתובת הבאה:
+    ```
+    http://localhost:8080/
+    ```
+
+2.  **התחברות או הרשמה:**
+    * **אם קיים משתמש:** לחצו על "log in" והזינו את פרטי ההתחברות.
+    * **אם לא קיים משתמש:** לחצו על "sign up" ומלאו את הפרטים כדי ליצור משתמש חדש.
+
+3.  **חיפוש במילון:**
+    ניתן לחפש מונחים בעמוד המילון על ידי הקלדת המונח הרצוי בשדה החיפוש.
+
+---
+
+### פקודות שימושיות נוספות:
+
+* **הצגת קבצים בתיקייה הנוכחית:**
+    ```bash
+    ls -l
+    ```
+
+* **הפעלת קובץ בתיקייה הנוכחית:**
+    ```bash
+    ./[name of the file]
+    ```
+
+* **עריכת קובץ:**
+    ```bash
+    nano [name of the file]
+    ```
