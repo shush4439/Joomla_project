@@ -43,5 +43,8 @@ docker exec proj-joomla chown -R www-data:www-data /var/www/html
 echo "Cleaning up temporary files..."
 rm "$DB_SQL_FILE"
 
+echo "Removing installation folder if it exists..."
+docker exec proj-joomla rm -rf /var/www/html/installation
+
 echo "Restore completed successfully!"
 
